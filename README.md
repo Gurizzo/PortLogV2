@@ -2,6 +2,28 @@
 
 Aplicación web para gestionar las importaciones de un depósito portuario: clientes, productos, ingreso de mercadería y registro de salidas. Los datos se guardan en SQL Server mediante **Entity Framework**.
 
+## Demo
+
+Las dos versiones hacen el mismo recorrido con datos inventados: login, lista de productos, lista de importaciones, filtro por RUT y registro de la salida de una importación.
+
+### Sin IA
+
+El código tal como lo hice en 2020 (rama [`codigo-sin-ia-legacy`](https://github.com/Gurizzo/PortLogV2/tree/codigo-sin-ia-legacy)).
+
+![Demo de la versión sin IA](docs/demo-sin-ia.gif)
+
+Descarga: [Release "Versión original (sin IA)"](https://github.com/Gurizzo/PortLogV2/releases/tag/sin-ia), con `PortLogV2-sin-ia.zip`.
+
+### Con IA
+
+La versión actual de `master`, con las dependencias actualizadas con IA (ver [Código original (sin IA)](#código-original-sin-ia)).
+
+![Demo de la versión con IA](docs/demo.gif)
+
+Descarga: [Release v1.0.0](https://github.com/Gurizzo/PortLogV2/releases/tag/v1.0.0), con `PortLogV2-con-ia.zip`.
+
+Cada `.zip` trae el sitio MVC (`web/`) y la Web API (`api/`) compilados, el script de datos `seed.sql` y un `LEEME.txt` con los pasos. Se prueba con IIS Express y SQL Server LocalDB, sin Visual Studio.
+
 ## Qué es y en qué contexto se hizo
 
 Es un **proyecto obligatorio de la Universidad ORT Uruguay**, desarrollado entre mayo y agosto de **2020** (primer commit: 25/05/2020; último: 11/08/2020). La historia de git no registra el nombre de la materia.
@@ -61,8 +83,19 @@ Pasos:
 4. Abrir `http://localhost:62844/Usuarios/Precarga` para cargar los datos de prueba de `PortLogV2/Carga/`. Los datos son ficticios.
 5. Ir a `http://localhost:62844/Usuarios/Login` y entrar con un usuario de `PortLogV2/Carga/Usuario.txt`. El formato es `cédula#contraseña#rol`.
 
+### Con SQL Server LocalDB y datos de demo
+
+Es la forma más simple de probarla si no tenés SQL Server Express. Con esto se grabaron las demos:
+1. En la copia local, reemplazar el bloque `<connectionStrings>` de `PortLogV2/Web.config` y de `ApiPortLogV2/Web.config` por el de [`docs/demo-db/connectionStrings.ejemplo.config`](docs/demo-db/connectionStrings.ejemplo.config). Apunta a `(localdb)\MSSQLLocalDB`, sin contraseñas. No hay que commitear ese cambio.
+2. Ejecutar los dos proyectos y abrir `http://localhost:58963/api/Importaciones` una vez. Entity Framework crea la base `PortLogV2Demo`.
+3. Cargar los datos inventados de [`docs/demo-db/seed.sql`](docs/demo-db/seed.sql):
+   ```powershell
+   sqlcmd -S "(localdb)\MSSQLLocalDB" -d PortLogV2Demo -f 65001 -i docs\demo-db\seed.sql
+   ```
+4. Entrar en `http://localhost:62844/Usuarios/Login` con el usuario de prueba que figura al principio del script (rol `Almacen`).
+
 Limitaciones conocidas (es un trabajo de facultad de 2020 y se deja como estaba):
-- Sin SQL Server Express no funcionan el login ni ninguna pantalla con datos; solo se ven el formulario de login y su validación.
+- Sin SQL Server Express o LocalDB no funcionan el login ni ninguna pantalla con datos; solo se ven el formulario de login y su validación.
 - No hay `HomeController`, así que la raíz `/` responde 404. Se entra por `/Usuarios/Login`.
 - `Carga/Importaciones.txt` está vacío, por lo que la precarga no crea importaciones.
 - Las contraseñas se guardan en texto plano y la sesión se maneja a mano con `Session`. No sirve como ejemplo de seguridad para producción.
